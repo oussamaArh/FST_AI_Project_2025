@@ -1,43 +1,111 @@
-# Snake-in-the-box two-players game
+# Snake-in-the-Box
 
-An implementation of the two-player version of the 'Snake in the box' problem.
-Create your own strategy in the strategy.py file!
+## Description
 
-## Rules
+Ce projet étudie et compare plusieurs **stratégies d’Intelligence Artificielle** pour une version **à deux joueurs** du jeu _Snake-in-the-Box_.
+Le jeu est défini sur des graphes (principalement des hypercubes), et oppose deux joueurs qui construisent simultanément des chemins induits (serpents).
+À chaque tour, un joueur prolonge son serpent ; lorsqu’il ne dispose plus de coup légal, il perd la partie.
 
-- The game is played on an undirected graph (randomly generated or preset)
-- Each player starts on a vertex of the graph (randomly chosen or preset
-- At each turn, the player chooses a vertex adjacent to their snake's head to grow the snake,
-while following the rules:
-  - the new vertex must not be occupied by either snake
-  - each vertex of a snake must have at most two adjacent vertices belonging to a snake.
-- The game ends when a player cannot move anymore. The first player that cannot move loses.
+Le projet met l’accent sur :
 
-## Run the game
+- la comparaison de stratégies adversariales,
+- l’analyse expérimentale des performances,
+- le compromis **qualité des décisions / coût computationnel**.
+
+---
+
+## Objectifs pédagogiques
+
+- Comprendre les jeux adversariaux à **information parfaite**
+- Implémenter et comparer différentes stratégies d’IA
+- Étudier l’impact des heuristiques et de la recherche adversariale
+- Analyser la **scalabilité** des algorithmes sur des graphes de taille croissante
+
+---
+
+## Structure du dépôt
 
 ```
-$ python main.py -h
-
-usage: main.py [-h] [--graph {erdos,cube}] [--n N] [--p P] [--d D] [--s0 S0] [--s1 S1] [--seed SEED] [--verbose] [--ui]
-
-Snake-in-the-Box Game Runner
-
-options:
-  -h, --help            show this help message and exit
-  --graph {erdos,cube}  Graph type
-  --n N                 Graph size (Erdos-Renyi)
-  --p P                 Edge probability (Erdos-Renyi)
-  --d D                 Dimension for hypercube
-  --s0 S0               Strategy for player 0
-  --s1 S1               Strategy for player 1
-  --seed SEED           Random seed for start positions
-  --verbose             Print moves
-  --ui                  Run using the graphical UI. Incompatible with --verbose.
+.
+├── logic.py        # Règles du jeu, GameState, coups légaux
+├── game.py         # Moteur du jeu (boucle de partie)
+├── strategy.py     # Stratégies IA
+├── utils.py        # Génération de graphes (hypercube)
+├── main.py         # Lancer une partie unique
+├── evaluate.py     # Évaluation automatique sur plusieurs parties
+├── report.tex      # Rapport LaTeX (PDF soumis sur Madoc)
+└── README.md       # Ce fichier
 ```
 
-## Implementing a new strategy
+---
 
-1. Extend the Strategy class in strategy.py
-2. Implement the select_move method
-3. Add the new strategy to the `STRATEGIES` dictionary at the end ot the `strategies.py` file
-4. Run the game with the new strategy!
+## Stratégies implémentées
+
+### RandomStrategy
+
+- Choix uniforme parmi les coups légaux
+- Sert de **baseline expérimentale**
+
+### Greedy Heuristic Strategy
+
+- Évalue chaque coup via une heuristique locale
+- Critères : longueur du serpent, mobilité, potentiel local
+- Rapide mais myope
+
+### Minimax Strategy
+
+- Recherche adversariale à profondeur limitée (profondeur 2)
+- Anticipe la réponse de l’adversaire
+
+### Alpha-Beta Strategy
+
+- Optimisation de Minimax par élagage
+- Réduction du nombre d’états explorés
+
+### Monte Carlo Strategy (rollouts)
+
+- Évalue un coup par simulation de parties complètes
+- Plus robuste, mais plus coûteuse
+
+### MCTS / UCT (bonus)
+
+- Arbre de recherche Monte Carlo
+- Équilibre exploration / exploitation
+
+---
+
+## Exécution
+
+### Lancer une partie
+
+```bash
+cd FST_AI_Project_2025
+python main.py --graph cube --d 5 --s0 alphabeta --s1 mcts --seed 0 --verbose
+```
+
+Paramètres clés : `--graph cube` (hypercube), `--d` dimension, `--s0`/`--s1` noms de stratégies (clés de `STRATEGIES`), `--seed` pour la reproductibilité, `--verbose` pour tracer les coups.
+
+### Lancer une évaluation expérimentale
+
+```bash
+cd FST_AI_Project_2025
+python evaluate.py --d 5 --games 50 --s0 greedy_h --s1 minimax --seed 0
+```
+
+`evaluate.py` alterne automatiquement le premier joueur et affiche le cumul des victoires. Ajustez `--games` (nombre de parties) et `--d` (dimension de l’hypercube) selon vos besoins.
+
+```
+
+
+---
+
+## Résumé des résultats expérimentaux
+
+- Greedy surpasse largement la stratégie aléatoire
+- Minimax domine Greedy à profondeur 2
+- Alpha-Beta améliore Minimax en pratique
+- Monte Carlo obtient les meilleurs résultats en dimension modérée (d=5)
+- En dimension 6, les coûts augmentent fortement et les performances se neutralisent
+
+Les tableaux détaillés, temps d’exécution et analyses sont disponibles dans le rapport .
+```
